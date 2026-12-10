@@ -29,6 +29,21 @@ def version_supported(app: str, version: str) -> bool:
     return app != "hub" or sort_key(version) >= sort_key("0.4.0rc25")
 
 
+def canonical_bytes(manifest: dict) -> bytes:
+    payload = {k: v for k, v in manifest.items() if k != "signature"}
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def sign_manifest(manifest: dict, key_path: Path, key_id: str) -> dict:
+    """Assina o manifesto com Ed25519. A chave privada fica fora do repositório."""
+    import base64
+    from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+    key = load_pem_private_key(key_path.read_bytes(), password=None)
+    value = base64.b64encode(key.sign(canonical_bytes(manifest))).decode()
+    return {**manifest, "signature": {"alg": "Ed25519", "key_id": key_id, "value": value}}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--app", choices=sorted(APPS), required=True)
@@ -37,7 +52,11 @@ def main():
     p.add_argument("--source-tag", required=True)
     p.add_argument("--source-installer", type=Path, required=True)
     p.add_argument("--public-installer", type=Path, required=True)
+    p.add_argument("--signing-key", type=Path, help="PEM Ed25519 privado (obrigatório para hub)")
+    p.add_argument("--key-id", default="lorde-agent-update-2026-12")
     a = p.parse_args()
+    if a.app == "hub" and (not a.signing_key or not a.signing_key.is_file()):
+        raise ValueError("Lorde Hub exige --signing-key para a autoatualização")
     if not VERSION.fullmatch(a.version) or not SOURCE_TAG.fullmatch(a.source_tag):
         raise ValueError("Invalid version or tag")
     if a.channel == "stable" and re.search(r"(dev|a|b|rc)\d+$", a.version, re.I):
@@ -73,6 +92,12 @@ def main():
             "sha256": sha, "size_bytes": public.stat().st_size
         }
     }
+    for key in ("minimum_version",):
+        if key in old and a.app == "hub":
+            data[key] = old[key]
+    if a.app == "hub":
+        data = sign_manifest(data, a.signing_key, a.key_id)
+    Path("publish").mkdir(exist_ok=True)
     manifest_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     Path("publish/release_metadata.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     print(f"{a.app}/{a.channel}: {a.version}; SHA256={sha}; bytes={public.stat().st_size}")
