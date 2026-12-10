@@ -2,7 +2,14 @@
   "schema_version": 1,
   "app_id": "hub",
   "channel": "preview",
-  "available": false,
-  "minimum_version": "0.4.0rc25",
-  "withdrawn_version": "0.4.0rc23"
+  "available": true,
+  "version": "0.4.0",
+  "release_tag": "hub-preview-v0.4.0",
+  "published_at": "2026-12-10T21:48:22+00:00",
+  "installer": {
+    "name": "LordeAgentSetup-0.4.0.exe",
+    "url": "https://github.com/pedrosamuelfeijao/public-donwloads/releases/download/hub-preview-v0.4.0/LordeAgentSetup-0.4.0.exe",
+    "sha256": "0e74677f63b31a664a5246895729c0c7cdaaefd63cc1c4707ac55c8400caad6d",
+    "size_bytes": 73181396
+  }
 }

@@ -1,15 +1,18 @@
 # Lorde Agent — versões de teste e cobertura por plataforma
 
-**Revisado em 22/11/2026.** Esta página lista somente arquivos que estão
+**Revisado em 10/12/2026.** Esta página lista somente arquivos que estão
 efetivamente disponíveis para baixar sem login. Novidades ainda em branch
 de desenvolvimento não são anunciadas como funcionalidades do instalador.
 
 ## Disponibilidade do instalador para o Lorde Hub
 
-As indicações de download Windows foram suspensas enquanto a correção de domínio
-passa pelo aceite. A versão mínima para o Hub é **0.4.0rc25**.
-O [manifesto preview](updates/hub/preview.json) voltará a indicar um instalador
-quando houver uma versão homologada para teste, com link e SHA-256.
+### Windows
+
+- **[Baixar Lorde Agent 0.4.0 para Windows](https://github.com/pedrosamuelfeijao/public-donwloads/releases/download/hub-preview-v0.4.0/LordeAgentSetup-0.4.0.exe)**
+  (canal de teste, SHA-256 `0e74677f63b31a664a5246895729c0c7cdaaefd63cc1c4707ac55c8400caad6d`).
+- Usa o domínio `lordehub.com` e migra as configurações antigas.
+- As versões 0.4.0rc23 e 0.3.7 apontam para o domínio antigo e **não devem ser instaladas**.
+  Quem tem uma delas deve instalar a 0.4.0 por cima.
 
 ### macOS Intel (x86_64) e Apple Silicon (arm64)
 
